@@ -1,0 +1,55 @@
+clear
+echo "--- Ubuntu Linux konfiguráció indítása ---"
+
+# 1. A számítógép elnevezése (Hostname)
+echo "[1/10] Gép átnevezése 'Munkaallomas-01' névre..."
+sudo hostnamectl set-hostname "Munkaallomas-01"
+
+# 2. Asztali ikonok kihelyezése (Saját mappa és Szemetes)
+echo "[2/10] Asztali ikonok bekapcsolása..."
+gsettings set org.gnome.shell.extensions.ding show-home true
+gsettings set org.gnome.shell.extensions.ding show-trash true
+
+# 3. A Dokk (Tálca) testreszabása (Alulra helyezés és automatikus elrejtés)
+echo "[3/10] Dokk pozíció állítása alulra és auto-elrejtés..."
+gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'BOTTOM'
+gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true
+
+# 4. Fájlkezelő (Nautilus) haladó beállításai (Rejtett fájlok és Lista nézet)
+echo "[4/10] Fájlkezelő beállítása (Rejtett fájlok + Lista nézet)..."
+gsettings set org.gnome.nautilus.preferences show-hidden-files true
+gsettings set org.gnome.nautilus.preferences default-folder-viewer 'list-view'
+
+# 5. Energiaellátás és automatikus felfüggesztés (Képernyő: 15 perc, Felfüggesztés: Ki)
+echo "[5/10] Energiaellátás konfigurálása..."
+gsettings set org.gnome.settings-daemon.plugins.power sleep-display-ac 900
+gsettings set org.gnome.settings-daemon.plugins.power sleep-display-battery 900
+gsettings set org.gnome.settings-daemon.plugins.power suspend-on-ac-timeout 0
+sudo systemctl mask suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+# 6. Alapvető hálózati védelem (Tűzfal) bekapcsolása
+echo "[6/10] Tűzfal (UFW) bekapcsolása és ellenőrzése..."
+sudo ufw --force enable
+sudo ufw status
+
+# 7. Alapértelmezett webböngésző ellenőrzése
+echo "[7/10] Alapértelmezett böngésző ellenőrzése..."
+xdg-settings set default-web-browser firefox.desktop 2>/dev/null
+echo "Alapértelmezett böngésző beállítva: $(xdg-settings get default-web-browser)"
+
+# 8. Vizuális effektek optimalizálása (Animációk kikapcsolása)
+echo "[8/10] GNOME Animációk kikapcsolása..."
+gsettings set org.gnome.desktop.interface enable-animations false
+
+# 9. Automatikusan induló programok (Indítópult) ellenőrzése
+echo "[9/10] Indítópult alkalmazások megnyitása ellenőrzésre..."
+startup-applications &
+
+# 10. Rendszer-visszaállítási pont (Timeshift) beállítása
+echo "[10/10] Timeshift telepítése és pillanatkép készítése..."
+sudo apt update && sudo apt install -y timeshift
+echo "Timeshift telepítve. Biztonsági mentés indítása..."
+sudo timeshift --create --comments "Alapkonfiguracio_Kesz" --tags D
+
+echo "--- Minden feladat kész! ---"
+echo "Az új gépnév érvényesítéséhez érdemes lesz újraindítani a rendszert."
